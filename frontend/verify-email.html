@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - ProjectFinder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <h1 id="title">Check your email</h1>
+            <p id="verificationMessage">
+                We sent a verification link to your email address. Open it to activate your account, then return here to sign in.
+            </p>
+            <a id="loginLink" href="/login.html" class="primary-button auth-button" style="display: none; text-align: center; text-decoration: none;">
+                Go to login
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const status = new URLSearchParams(window.location.search).get("status");
+        const title = document.getElementById("title");
+        const message = document.getElementById("verificationMessage");
+        const loginLink = document.getElementById("loginLink");
+
+        if (status === "verified") {
+            title.textContent = "Email verified";
+            message.textContent = "Your account is active. You can now sign in.";
+            loginLink.style.display = "block";
+        }
+        else if (status === "invalid") {
+            title.textContent = "Verification link unavailable";
+            message.textContent = "This link is invalid, expired, or was already used. Register again or request a new link from the sign-in page.";
+            loginLink.style.display = "block";
+        }
+    </script>
+</body>
+</html>

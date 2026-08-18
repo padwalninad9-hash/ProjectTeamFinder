@@ -1,0 +1,7 @@
+# Never commit or share email credentials.
+backend/.env
+
+# SQLite runtime data
+backend/projectfinder.db
+backend/projectfinder.db-shm
+backend/projectfinder.db-wal

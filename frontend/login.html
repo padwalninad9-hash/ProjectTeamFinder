@@ -1,0 +1,366 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Login - ProjectFinder</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- ==========================================
+         LOGIN CONTAINER
+         ========================================== -->
+
+    <div class="auth-container">
+
+
+        <div class="auth-box">
+
+
+            <!-- BACK TO HOME -->
+
+            <a
+                href="/index.html"
+                class="back-link"
+            >
+                ← Back to Home
+            </a>
+
+
+            <!-- HEADING -->
+
+            <h1>
+                Welcome back
+            </h1>
+
+
+            <p>
+                Log in to continue building your project.
+            </p>
+
+
+            <!-- ==========================================
+                 LOGIN FORM
+                 ========================================== -->
+
+            <form id="loginForm">
+
+
+                <!-- EMAIL -->
+
+                <label for="email">
+                    Email
+                </label>
+
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                >
+
+
+                <!-- PASSWORD -->
+
+                <label for="password">
+                    Password
+                </label>
+
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+
+                <!-- ==========================================
+                     REMEMBER ME / FORGOT PASSWORD
+                     ========================================== -->
+
+                <div class="login-options">
+
+
+                    <!-- REMEMBER ME -->
+
+                    <label class="remember-option">
+
+                        <input
+                            type="checkbox"
+                            id="rememberMe"
+                            name="rememberMe"
+                        >
+
+                        <span>
+                            Remember me
+                        </span>
+
+                    </label>
+
+
+                    <!-- FORGOT PASSWORD -->
+
+                    <a
+                        href="/forgot-password.html"
+                    >
+                        Forgot password?
+                    </a>
+
+
+                </div>
+
+
+                <!-- ==========================================
+                     LOGIN BUTTON
+                     ========================================== -->
+
+                <button
+                    type="submit"
+                    class="primary-button auth-button"
+                >
+                    Login
+                </button>
+
+
+            </form>
+
+
+            <!-- ==========================================
+                 LOGIN MESSAGE
+                 ========================================== -->
+
+            <div
+                id="loginMessage"
+                class="profile-message"
+            ></div>
+
+
+            <!-- ==========================================
+                 REGISTER
+                 ========================================== -->
+
+            <p class="auth-footer">
+
+                Don't have an account?
+
+                <a href="/register.html">
+                    Create account
+                </a>
+
+            </p>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
+
+    <script>
+
+
+        // ------------------------------------------
+        // GET ELEMENTS
+        // ------------------------------------------
+
+        const loginForm =
+            document.getElementById(
+                "loginForm"
+            );
+
+
+        const loginMessage =
+            document.getElementById(
+                "loginMessage"
+            );
+
+
+        // ------------------------------------------
+        // LOGIN
+        // ------------------------------------------
+
+        loginForm.addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+
+                // Get email
+
+                const email =
+                    document.getElementById(
+                        "email"
+                    ).value.trim();
+
+
+                // Get password
+
+                const password =
+                    document.getElementById(
+                        "password"
+                    ).value;
+
+
+                // Get remember-me status
+
+                const rememberMe =
+                    document.getElementById(
+                        "rememberMe"
+                    ).checked;
+
+
+                // Show loading message
+
+                loginMessage.textContent =
+                    "Logging in...";
+
+
+                try {
+
+
+                    // ----------------------------------
+                    // SEND LOGIN REQUEST
+                    // ----------------------------------
+
+                    const response =
+                        await fetch(
+                            "/api/login",
+                            {
+
+                                method: "POST",
+
+                                headers: {
+
+                                    "Content-Type":
+                                        "application/json"
+
+                                },
+
+                                body: JSON.stringify({
+
+                                    email:
+                                        email,
+
+                                    password:
+                                        password,
+
+                                    rememberMe:
+                                        rememberMe
+
+                                })
+
+                            }
+                        );
+
+
+                    // ----------------------------------
+                    // GET SERVER RESPONSE
+                    // ----------------------------------
+
+                    const data =
+                        await response.json();
+
+
+                    // ----------------------------------
+                    // LOGIN SUCCESS
+                    // ----------------------------------
+
+                    if (data.success) {
+
+
+                        loginMessage.textContent =
+                            "Login successful!";
+
+
+                        /*
+                         * Give the browser a short moment
+                         * to receive the session cookie.
+                         */
+
+                        setTimeout(
+                            function() {
+
+                                window.location.href =
+                                    "/profile.html";
+
+                            },
+                            500
+                        );
+
+
+                    }
+
+
+                    // ----------------------------------
+                    // LOGIN FAILED
+                    // ----------------------------------
+
+                    else {
+
+                        loginMessage.textContent =
+                            data.message ||
+                            "Invalid email or password.";
+
+                    }
+
+
+                }
+
+
+                // ----------------------------------
+                // SERVER / NETWORK ERROR
+                // ----------------------------------
+
+                catch (error) {
+
+
+                    console.error(
+                        "Login error:",
+                        error
+                    );
+
+
+                    loginMessage.textContent =
+                        "Unable to connect to the server.";
+
+                }
+
+            }
+        );
+
+
+    </script>
+
+
+</body>
+
+</html>
+```

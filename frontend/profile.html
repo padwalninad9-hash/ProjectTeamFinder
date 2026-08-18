@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - ProjectFinder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar"><div class="logo">ProjectFinder</div><div class="nav-links"><a href="index.html">Home</a><button id="logoutButton" class="nav-button">Logout</button></div></nav>
+  <main class="profile-container">
+    <div class="profile-header"><p class="profile-label">MY PROFILE</p><h1>Your Profile</h1><p class="profile-subtitle">Manage your ProjectFinder profile.</p></div>
+    <section class="profile-card">
+      <div class="profile-overview">
+        <div class="profile-photo-upload">
+          <div class="profile-photo" id="profilePhoto" aria-label="Profile photo">👤</div>
+          <label class="photo-upload-button" for="photoFile">Change photo</label>
+          <input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp" hidden>
+          <small>PNG, JPG, or WebP. Your photo is resized before it is saved.</small>
+        </div>
+        <div class="profile-identity">
+          <div class="user-id-box"><span>UNIQUE USER ID</span><strong id="userId">Loading...</strong></div>
+          <div class="profile-social-actions" aria-label="Profile actions">
+            <button class="social-action" type="button" id="likeButton" aria-pressed="false"><span class="social-icon" aria-hidden="true">♡</span><span><b id="likeCount">0</b> Likes</span></button>
+            <button class="social-action" type="button" id="followingButton"><span class="social-icon" aria-hidden="true">⌁</span><span><b id="followingCount">0</b> Following</span></button>
+            <button class="social-action" type="button" id="followersButton"><span class="social-icon" aria-hidden="true">◉</span><span><b id="followersCount">0</b> Followers</span></button>
+            <button class="social-action share-action" type="button" id="shareButton"><span class="social-icon" aria-hidden="true">↗</span><span>Share profile</span></button>
+          </div>
+        </div>
+      </div>
+      <form id="profileForm">
+        <label for="name">Name</label><input type="text" id="name" required>
+        <label for="email">Email</label><input type="email" id="email" disabled>
+        <label for="bio">Bio</label><textarea id="bio" rows="5" placeholder="Tell people about yourself..."></textarea>
+        <label for="skills">Skills</label><input type="text" id="skills" placeholder="JavaScript, Figma, Python...">
+        <label for="linkedin">LinkedIn</label><input type="url" id="linkedin" placeholder="https://linkedin.com/in/...">
+        <label for="github">GitHub</label><input type="url" id="github" placeholder="https://github.com/...">
+        <label for="portfolio">Portfolio</label><input type="url" id="portfolio" placeholder="https://...">
+        <button type="submit" class="primary-button save-button">Save Profile</button>
+        <div id="profileMessage" class="profile-message" role="status"></div>
+      </form>
+    </section>
+  </main>
+  <script>
+    let profilePhoto = "", likes = 0, isLiked = false;
+    function showPhoto(source) { document.getElementById("profilePhoto").innerHTML = source ? `<img src="${source}" alt="Your profile photo">` : "👤"; }
+    function updateLikeButton() { const button = document.getElementById("likeButton"); button.classList.toggle("is-active", isLiked); button.setAttribute("aria-pressed", isLiked); button.querySelector(".social-icon").textContent = isLiked ? "♥" : "♡"; document.getElementById("likeCount").textContent = likes; }
+    async function loadProfile() {
+      try { const response = await fetch("/api/me"); const data = await response.json(); if (!data.success) return window.location.href = "login.html";
+        const user = data.user;
+        ["name", "email", "bio", "skills", "linkedin", "github", "portfolio"].forEach(field => document.getElementById(field).value = user[field] || "");
+        document.getElementById("userId").textContent = user.public_id; profilePhoto = user.photo || ""; showPhoto(profilePhoto);
+      } catch (error) { console.error("Profile loading error:", error); document.getElementById("profileMessage").textContent = "Could not load profile."; }
+    }
+    document.getElementById("photoFile").addEventListener("change", event => {
+      const [file] = event.target.files; if (!file) return;
+      if (file.size > 8 * 1024 * 1024) { document.getElementById("profileMessage").textContent = "Please choose an image smaller than 8 MB."; return; }
+      const reader = new FileReader(); reader.onload = () => { const image = new Image(); image.onload = () => { const canvas = document.createElement("canvas"), size = 400, scale = Math.max(size / image.width, size / image.height), width = image.width * scale, height = image.height * scale; canvas.width = canvas.height = size; canvas.getContext("2d").drawImage(image, (size - width) / 2, (size - height) / 2, width, height); profilePhoto = canvas.toDataURL("image/jpeg", .82); showPhoto(profilePhoto); document.getElementById("profileMessage").textContent = "Photo ready — save your profile to keep it."; }; image.src = reader.result; }; reader.readAsDataURL(file);
+    });
+    document.getElementById("profileForm").addEventListener("submit", async event => {
+      event.preventDefault(); const profileData = { name: document.getElementById("name").value, bio: document.getElementById("bio").value, skills: document.getElementById("skills").value, linkedin: document.getElementById("linkedin").value, github: document.getElementById("github").value, portfolio: document.getElementById("portfolio").value, photo: profilePhoto };
+      const response = await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profileData) }); const data = await response.json(); document.getElementById("profileMessage").textContent = data.message;
+    });
+    document.getElementById("likeButton").addEventListener("click", () => { isLiked = !isLiked; likes += isLiked ? 1 : -1; updateLikeButton(); });
+    document.getElementById("followingButton").addEventListener("click", () => document.getElementById("profileMessage").textContent = "You are not following anyone yet.");
+    document.getElementById("followersButton").addEventListener("click", () => document.getElementById("profileMessage").textContent = "You do not have followers yet.");
+    document.getElementById("shareButton").addEventListener("click", async () => { const shareData = { title: "My ProjectFinder profile", text: "Connect with me on ProjectFinder", url: window.location.href }; try { if (navigator.share) await navigator.share(shareData); else { await navigator.clipboard.writeText(window.location.href); document.getElementById("profileMessage").textContent = "Profile link copied to your clipboard."; } } catch (error) { if (error.name !== "AbortError") document.getElementById("profileMessage").textContent = "Unable to share the profile right now."; } });
+    document.getElementById("logoutButton").addEventListener("click", async () => { await fetch("/api/logout", { method: "POST" }); window.location.href = "index.html"; });
+    updateLikeButton(); loadProfile();
+  </script>
+</body>
+</html>

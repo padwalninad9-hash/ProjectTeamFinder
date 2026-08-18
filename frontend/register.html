@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Create Account - ProjectFinder</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-box">
+
+            <a
+                href="/index.html"
+                class="back-link"
+            >
+                ← Back
+            </a>
+
+
+            <h1>
+                Create your account
+            </h1>
+
+
+            <p>
+                Start turning your idea into reality.
+            </p>
+
+
+            <form id="registerForm">
+
+
+                <!-- NAME -->
+
+                <label for="name">
+                    Name
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Your name"
+                    required
+                >
+
+
+                <!-- EMAIL -->
+
+                <label for="email">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="you@example.com"
+                    required
+                >
+
+
+                <!-- PASSWORD -->
+
+                <label for="password">
+                    Password
+                </label>
+                
+                <input
+    type="password"
+    id="password"
+    placeholder="8+ characters, uppercase, number & 2 special characters"
+    minlength="8"
+    required
+>
+
+
+                <!-- CONFIRM PASSWORD -->
+
+                <label for="confirmPassword">
+                    Confirm Password
+                </label>
+
+                <input
+    type="password"
+    id="confirmPassword"
+    placeholder="Enter password again"
+    minlength="8"
+    required
+>
+
+
+                <!-- REGISTER -->
+
+                <button
+                    type="submit"
+                    class="primary-button auth-button"
+                >
+                    Create Account
+                </button>
+
+
+            </form>
+
+
+            <!-- MESSAGE -->
+
+            <div
+                id="registerMessage"
+                class="profile-message"
+            ></div>
+
+
+            <!-- LOGIN -->
+
+            <p class="auth-footer">
+
+                Already have an account?
+
+                <a href="/login.html">
+                    Login
+                </a>
+
+            </p>
+
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+
+        const form =
+            document.getElementById(
+                "registerForm"
+            );
+
+
+        const message =
+            document.getElementById(
+                "registerMessage"
+            );
+
+
+        form.addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+
+                const name =
+                    document.getElementById(
+                        "name"
+                    ).value.trim();
+
+
+                const email =
+                    document.getElementById(
+                        "email"
+                    ).value.trim();
+
+
+                const password =
+                    document.getElementById(
+                        "password"
+                    ).value;
+
+
+                const confirmPassword =
+                    document.getElementById(
+                        "confirmPassword"
+                    ).value;
+
+
+                // ----------------------------------
+                // CHECK PASSWORDS
+                // ----------------------------------
+
+                if (
+                    password !==
+                    confirmPassword
+                ) {
+
+                    message.textContent =
+                        "Passwords do not match.";
+
+                    return;
+
+                }
+
+// ----------------------------------
+// CHECK PASSWORD STRENGTH
+// ----------------------------------
+
+const hasMinLength =
+    password.length >= 8;
+
+const hasUppercase =
+    /[A-Z]/.test(password);
+
+const hasNumber =
+    /[0-9]/.test(password);
+
+const hasTwoSpecialChars =
+    (password.match(/[^A-Za-z0-9]/g) || []).length >= 2;
+
+
+const isStrong =
+    hasMinLength &&
+    hasUppercase &&
+    hasNumber &&
+    hasTwoSpecialChars;
+
+
+if (!isStrong) {
+
+    message.textContent =
+        "Password must contain 8+ characters, 1 uppercase letter, 1 number, and 2 special characters.";
+
+    return;
+
+}
+                // ----------------------------------
+                // SHOW LOADING
+                // ----------------------------------
+
+                message.textContent =
+                    "Creating your account...";
+
+
+                try {
+
+
+                    const response =
+                        await fetch(
+                            "/api/register",
+                            {
+
+                                method: "POST",
+
+                                headers: {
+
+                                    "Content-Type":
+                                        "application/json"
+
+                                },
+
+                                body: JSON.stringify({
+
+                                    name,
+                                    email,
+                                    password
+
+                                })
+
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    // ----------------------------------
+                    // SUCCESS
+                    // ----------------------------------
+
+                    if (data.success) {
+
+                        message.textContent =
+                            `Account created! Your User ID is ${data.userId}. Check your email and click the verification link before logging in.`;
+
+
+                        setTimeout(
+                            function() {
+
+                                window.location.href =
+                                    "/verify-email.html";
+
+                            },
+                            1000
+                        );
+
+                    }
+
+
+                    // ----------------------------------
+                    // ERROR
+                    // ----------------------------------
+
+                    else {
+
+                        message.textContent =
+                            data.message;
+
+                    }
+
+
+                }
+
+                catch (error) {
+
+                    console.error(
+                        "Registration error:",
+                        error
+                    );
+
+
+                    message.textContent =
+                        "Unable to connect to the server.";
+
+                }
+
+            }
+        );
+
+
+    </script>
+
+</body>
+
+</html>
